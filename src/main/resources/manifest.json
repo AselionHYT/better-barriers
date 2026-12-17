@@ -1,0 +1,17 @@
+{
+  "Group": "BetterBarriers",
+  "Name": "BetterBarriers",
+  "Version": "${modVersion}",
+  "Description": "Invisible barrier blocks in many sizes (full, slabs, layers, walls, panes, posts). Solid for everyone, visible in Creative.",
+  "Authors": [
+    {
+      "Name": "CodeMatrix"
+    }
+  ],
+  "ServerVersion": "${hytaleServerRange}",
+  "Dependencies": {},
+  "OptionalDependencies": {},
+  "DisabledByDefault": false,
+  "Main": "dev.codematrix.betterbarriers.BetterBarriersPlugin",
+  "IncludesAssetPack": true
+}
