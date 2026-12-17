@@ -3,7 +3,11 @@
 Invisible barrier blocks for Hytale, in seven sizes. They stop players and mobs but cannot be seen in
 normal play. In Creative mode you see their outlines, so you can build with them.
 
-<!-- screenshots -->
+<p>
+  <img src="docs/outline.jpg" alt="Outline of a full barrier in Creative" height="260">
+  <img src="docs/joined-outline.jpg" alt="Barriers next to each other share one outline" height="260">
+  <img src="docs/placement-preview.jpg" alt="White preview of where the held barrier will go" height="260">
+</p>
 
 ## Blocks
 
