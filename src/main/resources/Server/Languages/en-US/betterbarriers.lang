@@ -1,0 +1,11 @@
+settings.title = BetterBarriers
+settings.showOutlines = Show barrier outlines in Creative
+settings.showPreview = Show placement preview
+settings.fullColor = Full barriers
+settings.partialColor = Smaller barriers
+settings.previewColor = Placement preview
+settings.thickness = Line thickness
+settings.viewDistance = View distance (blocks)
+settings.save = Save
+settings.reset = Reset
+settings.saved = BetterBarriers settings saved.

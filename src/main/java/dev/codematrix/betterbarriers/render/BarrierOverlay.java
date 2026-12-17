@@ -18,9 +18,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.codematrix.betterbarriers.block.BarrierTypes;
 import dev.codematrix.betterbarriers.geometry.PackedBlockPos;
 import dev.codematrix.betterbarriers.placement.PlacementPreview;
+import dev.codematrix.betterbarriers.settings.PlayerSettings;
+import dev.codematrix.betterbarriers.settings.SettingsStore;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -38,7 +39,6 @@ public final class BarrierOverlay {
     private static final long TICK_MS = 100;
     private static final int TICKS_PER_OVERLAY = 3;
     private static final int MAX_SHAPES = 4096;
-    private static final int RADIUS = 48;
 
     private static final float OVERLAY_LIFETIME = 30f;
     private static final long RESEND_MS = 20_000;
@@ -47,21 +47,20 @@ public final class BarrierOverlay {
     private static final float FULL_THICKNESS = 0.06f;
     private static final float PARTIAL_THICKNESS = 0.04f;
     private static final float PREVIEW_THICKNESS = 0.035f;
-    private static final Vector3f FULL_COLOR = new Vector3f(1f, 0.1f, 0.1f);
-    private static final Vector3f PARTIAL_COLOR = new Vector3f(1f, 0.55f, 0.1f);
-    private static final Vector3f PREVIEW_COLOR = new Vector3f(1f, 1f, 1f);
 
     private record SentOverlay(int signature, long sentAt) {}
 
     private final HytaleLogger logger;
+    private final SettingsStore settingsStore;
     private final Map<UUID, SentOverlay> lastSent = new ConcurrentHashMap<>();
     private final Set<World> queuedWorlds = ConcurrentHashMap.newKeySet();
     @Nullable
     private ScheduledFuture<?> tickTask;
     private long tickCount;
 
-    public BarrierOverlay(final HytaleLogger logger) {
+    public BarrierOverlay(final HytaleLogger logger, final SettingsStore settingsStore) {
         this.logger = logger;
+        this.settingsStore = settingsStore;
     }
 
     public void start() {
@@ -107,7 +106,9 @@ public final class BarrierOverlay {
             final var store = ref.getStore();
             final var player = store.getComponent(ref, Player.getComponentType());
             final var playerId = playerRef.getUuid();
-            final boolean visible = player != null && player.getGameMode() == GameMode.Creative;
+            final var settings = settingsStore.get(playerId);
+            final boolean visible = player != null && player.getGameMode() == GameMode.Creative
+                    && (settings.showOutlines() || settings.showPreview());
             if (!visible) {
                 if (lastSent.remove(playerId) != null) playerRef.getPacketHandler().write(new ClearDebugShapes());
                 continue;
@@ -118,7 +119,7 @@ public final class BarrierOverlay {
             if (overlayTick || previous == null) {
                 // Clear and redraw in one batch, so old and new outlines never show at the same time.
                 packets.add(new ClearDebugShapes());
-                addOverlay(store, ref, world, packets);
+                if (settings.showOutlines()) addOverlay(store, ref, world, settings, packets);
                 final int signature = signature(packets);
                 final long now = System.currentTimeMillis();
                 if (previous == null || previous.signature() != signature || now - previous.sentAt() >= RESEND_MS) {
@@ -127,19 +128,21 @@ public final class BarrierOverlay {
                     packets.clear();
                 }
             }
-            addPreview(store, ref, world, packets);
+            if (settings.showPreview()) addPreview(store, ref, world, settings, packets);
             if (!packets.isEmpty()) playerRef.getPacketHandler().write(packets.toArray(ToClientPacket[]::new));
         }
     }
 
     private static void addPreview(final Store<EntityStore> store, final Ref<EntityStore> ref, final World world,
-                                   final List<ToClientPacket> packets) {
+                                   final PlayerSettings settings, final List<ToClientPacket> packets) {
         final var placement = PlacementPreview.compute(store, ref, world);
         if (placement == null) return;
+        final float thickness = PREVIEW_THICKNESS * settings.thicknessScale();
+        final var color = PlayerSettings.toColor(settings.previewColor());
         for (final var box : placement.boxes()) {
             final double[] min = {placement.x() + box.min.x, placement.y() + box.min.y, placement.z() + box.min.z};
             final double[] max = {placement.x() + box.max.x, placement.y() + box.max.y, placement.z() + box.max.z};
-            Outlines.boxEdges(min, max, PREVIEW_THICKNESS, PREVIEW_COLOR, PREVIEW_LIFETIME, packets, Integer.MAX_VALUE);
+            Outlines.boxEdges(min, max, thickness, color, PREVIEW_LIFETIME, packets, Integer.MAX_VALUE);
         }
     }
 
@@ -154,7 +157,7 @@ public final class BarrierOverlay {
     }
 
     private static void addOverlay(final Store<EntityStore> store, final Ref<EntityStore> ref, final World world,
-                                   final List<ToClientPacket> packets) {
+                                   final PlayerSettings settings, final List<ToClientPacket> packets) {
         final var types = BarrierTypes.get();
         final var transform = store.getComponent(ref, TransformComponent.getComponentType());
         if (transform == null || types.blockIds().isEmpty()) return;
@@ -164,7 +167,7 @@ public final class BarrierOverlay {
         final int centerX = snapToGrid(position.x());
         final int centerY = snapToGrid(position.y());
         final int centerZ = snapToGrid(position.z());
-        final int radius = RADIUS;
+        final int radius = settings.viewDistance();
 
         final var fullBlocks = new LongOpenHashSet();
         final var partialBlocksByShape = new Long2ObjectOpenHashMap<LongOpenHashSet>();
@@ -200,13 +203,17 @@ public final class BarrierOverlay {
             }
         }
 
-        Outlines.contour(fullBlocks, FULL_THICKNESS, FULL_COLOR, OVERLAY_LIFETIME, packets, MAX_SHAPES);
+        final float thicknessScale = settings.thicknessScale();
+        final var partialColor = PlayerSettings.toColor(settings.partialColor());
+        Outlines.contour(fullBlocks, FULL_THICKNESS * thicknessScale, PlayerSettings.toColor(settings.fullColor()),
+                OVERLAY_LIFETIME, packets, MAX_SHAPES);
         for (final var entry : partialBlocksByShape.long2ObjectEntrySet()) {
             final long shapeKey = entry.getLongKey();
             final var boxes = types.partialBoxes((int) (shapeKey >>> 16), (int) (shapeKey & 0xFFFF));
             if (boxes == null) continue;
             for (final var box : boxes) {
-                Outlines.joinedBoxes(entry.getValue(), box, PARTIAL_THICKNESS, PARTIAL_COLOR, OVERLAY_LIFETIME, packets, MAX_SHAPES);
+                Outlines.joinedBoxes(entry.getValue(), box, PARTIAL_THICKNESS * thicknessScale, partialColor,
+                        OVERLAY_LIFETIME, packets, MAX_SHAPES);
             }
         }
     }

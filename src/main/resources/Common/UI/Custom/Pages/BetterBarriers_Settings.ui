@@ -1,0 +1,133 @@
+$C = "../Common.ui";
+$Sounds = "../Sounds.ui";
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@DecoratedContainer {
+    Anchor: (Width: 460);
+
+    #Title {
+      $C.@Title {
+        @Text = %betterbarriers.settings.title;
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Vertical: 24, Horizontal: 32);
+
+      $C.@CheckBoxWithLabel #ShowOutlines {
+        @Text = %betterbarriers.settings.showOutlines;
+        @Checked = true;
+      }
+
+      Group {
+        Anchor: (Top: 8);
+
+        $C.@CheckBoxWithLabel #ShowPreview {
+          @Text = %betterbarriers.settings.showPreview;
+          @Checked = true;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Top: 10, Height: 32);
+
+        Label {
+          Text: %betterbarriers.settings.fullColor;
+          FlexWeight: 1;
+          Anchor: (Top: 6);
+          Style: $C.@DefaultLabelStyle;
+        }
+
+        ColorPickerDropdownBox #FullColor {
+          Anchor: (Width: 50, Height: 32);
+          Format: Rgb;
+          Style: $C.@DefaultColorPickerDropdownBoxStyle;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Top: 10, Height: 32);
+
+        Label {
+          Text: %betterbarriers.settings.partialColor;
+          FlexWeight: 1;
+          Anchor: (Top: 6);
+          Style: $C.@DefaultLabelStyle;
+        }
+
+        ColorPickerDropdownBox #PartialColor {
+          Anchor: (Width: 50, Height: 32);
+          Format: Rgb;
+          Style: $C.@DefaultColorPickerDropdownBoxStyle;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Top: 10, Height: 32);
+
+        Label {
+          Text: %betterbarriers.settings.previewColor;
+          FlexWeight: 1;
+          Anchor: (Top: 6);
+          Style: $C.@DefaultLabelStyle;
+        }
+
+        ColorPickerDropdownBox #PreviewColor {
+          Anchor: (Width: 50, Height: 32);
+          Format: Rgb;
+          Style: $C.@DefaultColorPickerDropdownBoxStyle;
+        }
+      }
+
+      Label {
+        Text: %betterbarriers.settings.thickness;
+        Anchor: (Top: 14);
+        Style: $C.@DefaultLabelStyle;
+      }
+
+      $C.@SliderNumberField #Thickness {
+        @Anchor = (Top: 8, Height: 32);
+        Min: 1;
+        Max: 10;
+      }
+
+      Label {
+        Text: %betterbarriers.settings.viewDistance;
+        Anchor: (Top: 14);
+        Style: $C.@DefaultLabelStyle;
+      }
+
+      $C.@SliderNumberField #ViewDistance {
+        @Anchor = (Top: 8, Height: 32);
+        Min: 16;
+        Max: 64;
+      }
+
+      Group {
+        LayoutMode: Center;
+        Anchor: (Top: 20);
+
+        $C.@TextButton #SaveButton {
+          @Sounds = $Sounds.@SaveSettings;
+          @Anchor = (Right: 4);
+          Text: %betterbarriers.settings.save;
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #ResetButton {
+          @Anchor = (Left: 4);
+          Text: %betterbarriers.settings.reset;
+          FlexWeight: 1;
+        }
+      }
+    }
+  }
+}
+
+$C.@BackButton {}
