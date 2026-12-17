@@ -1,0 +1,20 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.BetterBarriers_Post.name",
+    "Description": "server.items.BetterBarriers_Post.description"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Empty",
+    "Opacity": "Transparent",
+    "HitboxType": "BetterBarriers_Hitbox_Post",
+    "VariantRotation": "Pipe"
+  },
+  "Categories": [
+    "Tool.PrefabEditing"
+  ],
+  "SubCategory": "PrefabBlocks",
+  "Quality": "Technical",
+  "PlayerAnimationsId": "Block",
+  "Icon": "Icons/Items/BetterBarriers/Post.png"
+}

@@ -1,0 +1,20 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.BetterBarriers_Three_Quarter.name",
+    "Description": "server.items.BetterBarriers_Three_Quarter.description"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Empty",
+    "Opacity": "Transparent",
+    "HitboxType": "BetterBarriers_Hitbox_Three_Quarter",
+    "VariantRotation": "DoublePipe"
+  },
+  "Categories": [
+    "Tool.PrefabEditing"
+  ],
+  "SubCategory": "PrefabBlocks",
+  "Quality": "Technical",
+  "PlayerAnimationsId": "Block",
+  "Icon": "Icons/Items/BetterBarriers/Three_Quarter.png"
+}

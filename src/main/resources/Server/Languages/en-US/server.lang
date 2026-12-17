@@ -1,0 +1,14 @@
+items.BetterBarriers_Full.name = Barrier
+items.BetterBarriers_Full.description = Invisible full block. Visible in Creative.
+items.BetterBarriers_Three_Quarter.name = Barrier (3/4)
+items.BetterBarriers_Three_Quarter.description = Invisible three-quarter block. Place on a floor, ceiling or wall.
+items.BetterBarriers_Slab.name = Barrier Slab
+items.BetterBarriers_Slab.description = Invisible half block. Place on a floor, ceiling or wall.
+items.BetterBarriers_Quarter.name = Barrier (1/4)
+items.BetterBarriers_Quarter.description = Invisible quarter block. Place on a floor, ceiling or wall.
+items.BetterBarriers_Layer.name = Barrier Layer
+items.BetterBarriers_Layer.description = Invisible 1/8 layer. Place on a floor, ceiling or wall.
+items.BetterBarriers_Pane.name = Barrier Pane
+items.BetterBarriers_Pane.description = Invisible thin wall in the middle of the block, turns with the direction you face.
+items.BetterBarriers_Post.name = Barrier Post
+items.BetterBarriers_Post.description = Invisible thin post. Place against a wall for a beam.

@@ -1,0 +1,20 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.BetterBarriers_Pane.name",
+    "Description": "server.items.BetterBarriers_Pane.description"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Empty",
+    "Opacity": "Transparent",
+    "HitboxType": "BetterBarriers_Hitbox_Pane",
+    "VariantRotation": "NESW"
+  },
+  "Categories": [
+    "Tool.PrefabEditing"
+  ],
+  "SubCategory": "PrefabBlocks",
+  "Quality": "Technical",
+  "PlayerAnimationsId": "Block",
+  "Icon": "Icons/Items/BetterBarriers/Pane.png"
+}
