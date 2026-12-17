@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.codematrix.betterbarriers.block.BarrierTypes;
 import dev.codematrix.betterbarriers.geometry.PackedBlockPos;
+import dev.codematrix.betterbarriers.placement.PlacementPreview;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.joml.Vector3f;
@@ -41,11 +42,14 @@ public final class BarrierOverlay {
 
     private static final float OVERLAY_LIFETIME = 30f;
     private static final long RESEND_MS = 20_000;
+    private static final float PREVIEW_LIFETIME = 0.3f;
 
     private static final float FULL_THICKNESS = 0.06f;
     private static final float PARTIAL_THICKNESS = 0.04f;
+    private static final float PREVIEW_THICKNESS = 0.035f;
     private static final Vector3f FULL_COLOR = new Vector3f(1f, 0.1f, 0.1f);
     private static final Vector3f PARTIAL_COLOR = new Vector3f(1f, 0.55f, 0.1f);
+    private static final Vector3f PREVIEW_COLOR = new Vector3f(1f, 1f, 1f);
 
     private record SentOverlay(int signature, long sentAt) {}
 
@@ -71,6 +75,10 @@ public final class BarrierOverlay {
             if (player != null) player.getPacketHandler().write(new ClearDebugShapes());
         }
         lastSent.clear();
+    }
+
+    public void redrawSoon(final UUID playerId) {
+        lastSent.remove(playerId);
     }
 
     private void tickAllWorlds() {
@@ -119,7 +127,19 @@ public final class BarrierOverlay {
                     packets.clear();
                 }
             }
+            addPreview(store, ref, world, packets);
             if (!packets.isEmpty()) playerRef.getPacketHandler().write(packets.toArray(ToClientPacket[]::new));
+        }
+    }
+
+    private static void addPreview(final Store<EntityStore> store, final Ref<EntityStore> ref, final World world,
+                                   final List<ToClientPacket> packets) {
+        final var placement = PlacementPreview.compute(store, ref, world);
+        if (placement == null) return;
+        for (final var box : placement.boxes()) {
+            final double[] min = {placement.x() + box.min.x, placement.y() + box.min.y, placement.z() + box.min.z};
+            final double[] max = {placement.x() + box.max.x, placement.y() + box.max.y, placement.z() + box.max.z};
+            Outlines.boxEdges(min, max, PREVIEW_THICKNESS, PREVIEW_COLOR, PREVIEW_LIFETIME, packets, Integer.MAX_VALUE);
         }
     }
 
