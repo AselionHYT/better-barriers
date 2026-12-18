@@ -38,6 +38,11 @@ them against. A post placed against a wall becomes a beam. R rotates as usual.
 
 Put the jar into your server's `mods` folder. Players need nothing extra.
 
+There are two files per version:
+
+- `BetterBarriers-<version>.jar` for Hytale release 0.8
+- `BetterBarriers-<version>-hytale-0.9-pre.jar` for the 0.9 pre-release
+
 ## License
 
 Copyright © 2026 Aselion. All rights reserved. You may run the official releases on your own servers.

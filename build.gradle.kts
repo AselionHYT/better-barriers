@@ -6,17 +6,19 @@ group = "dev.codematrix.betterbarriers"
 version = file("VERSION").readText().trim()
 description = "Invisible barrier blocks in many sizes that show up for players in Creative mode"
 
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(25) }
-}
+// ./gradlew build builds for the release line, ./gradlew build -Phytale=pre-release for the pre-release line.
+val hytaleChannel = providers.gradleProperty("hytale").getOrElse("release")
+val preRelease = hytaleChannel == "pre-release"
+val hytaleServerVersion = if (preRelease) "0.9.0-pre.2" else "0.8.3"
+val hytaleServerRange = if (preRelease) ">=0.9.0-pre.1 <0.10.0" else ">=0.8.0 <0.9.0 || >=0.8.0-pre.1 <0.9.0"
 
-// Compiled against this release, declared for the whole 0.8 line including its pre-releases.
-val hytaleServerVersion = "0.8.2"
-val hytaleServerRange = ">=0.8.0 <0.9.0 || >=0.8.0-pre.1 <0.9.0"
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(if (preRelease) 27 else 25) }
+}
 
 repositories {
     mavenCentral()
-    maven { url = uri("https://maven.hytale.com/release") }
+    maven { url = uri("https://maven.hytale.com/$hytaleChannel") }
 }
 
 dependencies {
@@ -44,4 +46,5 @@ tasks.processResources {
 
 tasks.jar {
     archiveBaseName = "BetterBarriers"
+    if (preRelease) archiveClassifier = "hytale-0.9-pre"
 }

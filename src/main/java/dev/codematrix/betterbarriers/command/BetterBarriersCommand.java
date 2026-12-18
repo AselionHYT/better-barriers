@@ -19,6 +19,7 @@ public final class BetterBarriersCommand extends AbstractPlayerCommand {
     public BetterBarriersCommand(final SettingsStore settingsStore) {
         super("betterbarriers", "Opens your BetterBarriers settings");
         this.settingsStore = settingsStore;
+        requireNoPermission();
     }
 
     @Override
