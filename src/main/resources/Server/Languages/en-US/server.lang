@@ -1,5 +1,3 @@
-items.BetterBarriers_Full.name = Barrier
-items.BetterBarriers_Full.description = Invisible full block. Visible in Creative.
 items.BetterBarriers_Three_Quarter.name = Barrier (3/4)
 items.BetterBarriers_Three_Quarter.description = Invisible three-quarter block. Place on a floor, ceiling or wall.
 items.BetterBarriers_Slab.name = Barrier Slab

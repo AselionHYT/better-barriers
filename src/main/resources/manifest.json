@@ -2,7 +2,7 @@
   "Group": "BetterBarriers",
   "Name": "BetterBarriers",
   "Version": "${modVersion}",
-  "Description": "Invisible barrier blocks in many sizes (full, slabs, layers, walls, panes, posts). Solid for everyone, visible in Creative.",
+  "Description": "Invisible barrier blocks in six partial sizes (slabs, layers, panes, posts and more). Solid for everyone, visible in Creative.",
   "Authors": [
     {
       "Name": "CodeMatrix"
