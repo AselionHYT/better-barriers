@@ -7,11 +7,11 @@ version = file("VERSION").readText().trim()
 description = "Invisible barrier blocks in many sizes that show up for players in Creative mode"
 
 // main builds for the Hytale release line, the pre-release branch for the pre-release line.
-val hytaleChannel = "release"
-val hytaleServerVersion = "0.8.3"
-val hytaleServerRange = ">=0.8.0 <0.9.0 || >=0.8.0-pre.1 <0.9.0"
-val javaVersion = 25
-val jarClassifier = ""
+val hytaleChannel = "pre-release"
+val hytaleServerVersion = "0.9.0-pre.2"
+val hytaleServerRange = ">=0.9.0-pre.1 <0.10.0"
+val javaVersion = 27
+val jarClassifier = "hytale-0.9-pre"
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) }
